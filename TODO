@@ -1,0 +1,32 @@
+hello guys
+i will be dropping all the stuff we have to do here and organizing by stages because that sounds cool
+[] not started   [/] in progress   [D] done
+
+STAGE 0: setup stuff idk [/]
+meet with prof (optional but recommended)
+setup google colab workspace
+verify that cluster access works for this
+define work to be done and delegate work to others
+
+STAGE 1: setup data for training [/]
+get the librispeech dataset
+write code to chop into 10 second clips (16 kHz, 16-bit mono WAV *WHICH IS LOSSLESS* THIS MATTERS SO MUCH)
+filter out bad clips (silent ones)
+divide dataset 70/10/20 for training, validation, and testing respectively (https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets)
+probably also keep a csv(?) list of all the clips with information about them
+i think we can also look into the flac format so we can compress these finished clips without loss of quality (optional)
+
+STAGE 2: generate stego'd audio
+IMPORTANT, THERE ARE 4 FAMILIES OF ENCODED MESSAGES THAT WE'RE ANALYZING
+LEAST SIGNIFICANT BIT STUFF, COMPRESSION STUFF, SIGNAL PROCESSING (actual changes to the audio, perceptible), AND AI/NN BASED ENCODING
+lsb matching +-1 which is the easiest method so we should be able to code this relatively quickly
+steghide (a more sophisticated LSB method)
+echo hiding (signal processing method, this will add stuff to the audio)
+wavmark (the ai thing idfk anything about this one rlly
+MP3Stego (this is the compression thing but lowkey this one is gonna be ASS to get working so we gotta look more into this)
+
+STAGE 3: PROTOTYPE OR PROOF OF CONCEPT
+small 1d convolutional neural network (a neural net that automatically sets weights)
+train this neural net on the simple LSB method we code.  we gotta do way better than 50% accuracy
+
+
