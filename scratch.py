@@ -15,17 +15,31 @@ def read_audio(path):
         frames = AudioSegment.getnframes()
         raw = AudioSegment.readframes(frames)
 
-    if parameters.comptype is None:
+    if parameters.comptype != "NONE":
         raise ValueError("Unsupported audio format")
     if sample_width not in DataTypes:
         raise ValueError("Unsupported sample width")
 
-    audio = np.array(AudioSegment.from_file(path))
-    return audio
+    audio = np.frombuffer(raw, dtype=DataTypes[sample_width][0]).copy()
+    return audio, parameters
 
-def write_audio(path, audio):
-    with open(path, "wb") as output_file:
-        output_file.write(bytes(audio))
+def write_audio(path, audio, parameters):
+    with wave.open(path, "wb") as output_file:
+        output_file.setparams(parameters)
+        output_file.writeframes(audio.tobytes())
+
+
+def embed_lsb(audio, bits):
+    """TODO the LSB part, hide bits in the least significant bits of audio
+    i am NOT doing ts part, but heres my interpretation?
+
+    audio:  numpy array of samples from read_audio
+    bits:   numpy array of 0s and 1s, len(bits) <= len(audio)
+    return: a NEW array with the same shape and dtype as `audio`, but with bits hidden in it
+
+    .py should call this once per cover file unless we just want more copies??? idk
+    """
+    raise NotImplementedError("embed_lsb in scratch.py isn't written yet")
 
 def main():
     lsbparse = argparse.ArgumentParser()
