@@ -31,18 +31,15 @@ def write_audio(path, audio, parameters):
 
 def embed_lsb(audio, bits):
     stego = audio.copy()
+    bits = np.asarray(bits)
     
     if len(bits) > len(stego):
         raise ValueError("Message is too large for the audio")
-    
-    for i, bit in enumerate(bits):
-        if bit not in (0, 1):
-            raise ValueError("Message bits must be 0 or 1")
-    
-        sample = int(stego[i])
-        stego[i] = (sample & ~1) | int(bit)
-    
-    return stego
+
+    n = len(bits)
+    stego[:n] = (stego[:n] & ~1) | bits  # clear each last bit  then set it to the message bit (replacement)
+    return stego #holy guacamole that is so much faster
+
 
 def main():
     audio = np.array([100, 101, 102, 103, 104], dtype=np.int16)
