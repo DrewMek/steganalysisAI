@@ -29,7 +29,8 @@ def write_audio(path, audio, parameters):
         output_file.writeframes(audio.tobytes())
 
 
-def embed_lsb(audio, bits):
+def embed_lsb(audio, bits, rng):
+    
     stego = audio.copy()
     bits = np.asarray(bits)
     
@@ -45,7 +46,8 @@ def main():
     audio = np.array([100, 101, 102, 103, 104], dtype=np.int16)
     message_bits = [1, 0, 1, 0, 1]
 
-    stego = embed_lsb(audio, message_bits)
+    rng = np.random.default_embed_lsb()
+    stego = embed_lsb(audio, message_bits, rng)
 
     print("Original audio:", audio)
     print("Message bits:", message_bits)
