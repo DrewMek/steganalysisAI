@@ -1,5 +1,3 @@
-import argparse
-import sys
 import wave
 import numpy as np
 
@@ -29,7 +27,9 @@ def write_audio(path, audio, parameters):
         output_file.writeframes(audio.tobytes())
 
 
-def embed_lsb(audio, bits):
+
+
+def embed_lsb(audio, bits, rng):
     stego = audio.copy()
     bits = np.asarray(bits)
     
@@ -37,21 +37,23 @@ def embed_lsb(audio, bits):
         raise ValueError("Message is too large for the audio")
 
     n = len(bits)
-    stego[:n] = (stego[:n] & ~1) | bits  # clear each last bit  then set it to the message bit (replacement)
+    positions = rng.choice(len(stego), size=len(bits), replace=False)
+    stego[positions] = (stego[positions] & ~1) | bits  # clear each last bit  then set it to the message bit (replacement)
     return stego #holy guacamole that is so much faster
 
 
 def main():
     audio = np.array([100, 101, 102, 103, 104], dtype=np.int16)
     message_bits = [1, 0, 1, 0, 1]
-
-    stego = embed_lsb(audio, message_bits)
+    rng = np.random.default_rng(6767)
+    stego = embed_lsb(audio, message_bits, rng)
 
     print("Original audio:", audio)
     print("Message bits:", message_bits)
     print("Stego audio:", stego)
 
-    extracted_bits = [int(sample) & 1 for sample in stego]
+    positions = np.random.default_rng(6767).choice(len(stego), size=len(message_bits), replace=False)
+    extracted_bits = [int(stego[p]) & 1 for p in positions]
     print("Extracted bits:", extracted_bits)
 
     assert extracted_bits == message_bits
