@@ -17,7 +17,7 @@ import numpy as np
 from scratch import read_audio, write_audio, embed_lsb
 
 # config settins
-DATA = "data"   # folder with csv
+DATA = "data/arctic"   # folder with csv
 RATE = 1.0      # what fraction amount of samples that hide a bit, so like 1.0 is every single one (true value of about 50% because binary is 0s and 1s and so theres a 50% chance the bit is already correct and doesnt need to be changed holy fuck this is a long comment
 SEED = 6767     # same seed means we (and others) can reproduce our results
 

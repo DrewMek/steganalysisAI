@@ -48,6 +48,13 @@ def convert_to_wav(flac_path, wav_path):
     tmp_path.replace(wav_path)
 
 
+def speaker_of(path):
+    # LibriSpeech: <speaker>-<chapter>-<utterance>.flac   ARCTIC: cmu_us_<speaker>_arctic/wav/arctic_a0001.wav
+    if path.suffix == ".flac":
+        return path.stem.split("-")[0]
+    return path.parent.parent.name.split("_")[2]
+
+
 def split_speakers(speakers, seed, val_frac=0.15, test_frac=0.15):
     #yeah so this is gonna be using a pretty simple random seed.
     # identical seeds will keep shuffles identical across runs and machines
@@ -81,16 +88,16 @@ def main():
     out = Path(args.out)
     (out / "cover").mkdir(parents=True, exist_ok=True)
 
-    flacs = sorted(src.rglob("*.flac"))
+    flacs = sorted(src.rglob("*.flac")) + sorted(src.rglob("*.wav"))
     print(f"converting {len(flacs)} files...")
 
     # LibriSpeech file names are <speaker>-<chapter>-<utterance>.flac
-    speakers = {f.stem.split("-")[0] for f in flacs}
+    speakers = {speaker_of(f) for f in flacs}
     split_of = split_speakers(speakers, args.seed)
 
     rows = []
     for flac in flacs:
-        clip_id = flac.stem                  # e.g. "1272-128104-0000"
+        clip_id = flac.stem if flac.suffix == ".flac" else f"{speaker_of(flac)}-{flac.stem}"  # e.g. "1272-128104-0000"
         speaker = clip_id.split("-")[0]      # e.g. "1272"
         wav = out / "cover" / f"{clip_id}.wav"
 
