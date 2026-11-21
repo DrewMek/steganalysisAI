@@ -30,23 +30,41 @@ def write_audio(path, audio, parameters):
 
 
 def embed_lsb(audio, bits):
-    """TODO the LSB part, hide bits in the least significant bits of audio
-    i am NOT doing ts part, but heres my interpretation?
-
-    audio:  numpy array of samples from read_audio
-    bits:   numpy array of 0s and 1s, len(bits) <= len(audio)
-    return: a NEW array with the same shape and dtype as `audio`, but with bits hidden in it
-
-    .py should call this once per cover file unless we just want more copies??? idk
-    """
-    raise NotImplementedError("embed_lsb in scratch.py isn't written yet")
+    stego = audio.copy()
+    
+    if len(bits) > len(stego):
+        raise ValueError("Message is too large for the audio")
+    
+    for i, bit in enumerate(bits):
+        if bit not in (0, 1):
+            raise ValueError("Message bits must be 0 or 1")
+    
+        sample = int(stego[i])
+        stego[i] = (sample & ~1) | int(bit)
+    
+    return stego
 
 def main():
-    lsbparse = argparse.ArgumentParser()
-    try:
-        lsbparse.add_argument("path")
-    except (ValueError, OSError, wave.Error) as err:
-        sys.exit(f"Error: {err}")
+    audio = np.array([100, 101, 102, 103, 104], dtype=np.int16)
+    message_bits = [1, 0, 1, 0, 1]
+
+    stego = embed_lsb(audio, message_bits)
+
+    print("Original audio:", audio)
+    print("Message bits:", message_bits)
+    print("Stego audio:", stego)
+
+    extracted_bits = [int(sample) & 1 for sample in stego]
+    print("Extracted bits:", extracted_bits)
+
+    assert extracted_bits == message_bits
+
+    difference = np.abs(
+        stego.astype(np.int32) - audio.astype(np.int32)
+    )
+    assert np.all(difference <= 1)
+
+    print("LSB replacement test passed!")
 
 if __name__ == "__main__":
     main()
