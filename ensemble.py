@@ -1,9 +1,9 @@
 """
-ensemble.py - the cheap "gate": run every test clip through all 3 specialists and call it stego if ANY of them says so.
-Scores the exact same test clips the generalist was tested on (METHOD = "all", same random copy picks),
-and also scores each specialist alone and the generalist on them, so everything lands in one fair table.
+ensemble.py run every test clip through all 3 specialists and call it stego if ANY of them say it is
 
-Run:   python ensemble.py 1    (the number = which seed's models to load: best_<method>_s1.pt etc. leave it off for 4240)
+
+Run:   python ensemble.py      uses the models from the first runs (seed 4240) you can add a number after the .py to customize the seed
+
 """
 
 import sys
@@ -13,7 +13,7 @@ import torch
 
 import train_cnn as T
 
-MODELS = {"lsb_replace": "lsb", "echo": "wave", "wavmark": "wave", "all": "both"}  # model file -> the input it was trained on
+MODELS = {"lsb_replace": "lsb", "echo": "wave", "wavmark": "wave", "all": "both"}
 SPLIT = "test"
 SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 4240
 
@@ -21,17 +21,17 @@ SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 4240
 def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     T.METHOD = "all"
-    data = T.StegoDataset(SPLIT, train=False)  # same clips the generalist got tested on
+    data = T.StegoDataset(SPLIT, train=False)  # all of the same clips that the generalist sees
 
     models = {}
     for name, features in MODELS.items():
-        T.FEATURES = features  # the model's first layer size depends on this
+        T.FEATURES = features
         model = T.StegoCNN().to(device)
         model.load_state_dict(torch.load(f"{T.DATA}/best_{name}_s{SEED}.pt"))
         model.eval()
         models[name] = (model, features)
 
-    right = defaultdict(lambda: defaultdict(int))  # right[model][true method] = how many it got right
+    right = defaultdict(lambda: defaultdict(int))  # right[model][true method] represents how many it got right
     total = defaultdict(int)                       # total[true method]
     with torch.no_grad():
         for i in range(len(data)):
@@ -39,7 +39,7 @@ def main():
             is_stego = row["label"] == "1"
             said_stego = {}
             for name, (model, features) in models.items():
-                T.FEATURES = features  # each model gets the input it was trained on
+                T.FEATURES = features  # sets it so each model gets the input it was trained on
                 x, _, _ = data.all_chunks(i)
                 said_stego[name] = torch.softmax(model(x.to(device)), dim=1)[:, 1].mean().item() > 0.5
             said_stego["ensemble"] = said_stego["lsb_replace"] or said_stego["echo"] or said_stego["wavmark"]
