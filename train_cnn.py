@@ -37,11 +37,7 @@ PICK_SEED = 4240         # which copy each clean clip gets in the generalist. st
 FEATURES = "both"         # how a chunk becomes CNN input (see make_input). "lsb" = last bit + clipped residual, "wave" = the plain audio, "both" = lsb + wave stacked (the generalist)
 
 
-# ---------------------------------------------------------------------------
-# Turning a chunk of audio into CNN input. Each hiding method leaves a different kind of
-# trace, so each kind of input gets its own branch here. New kind of input -> new branch
-# + its channel count in IN_CHANNELS, then set FEATURES. Nothing else needs to change.
-# ---------------------------------------------------------------------------
+
 IN_CHANNELS = {"lsb": 2, "wave": 1, "both": 3}  # how many channels each kind of input has
 
 
