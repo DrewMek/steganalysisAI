@@ -1,5 +1,5 @@
 """
-This is for the echo hiding method. Includes Embedding and detector
+This is for the echo hiding method. It has the Echo hiding embedder
 """
 
 import numpy as np
