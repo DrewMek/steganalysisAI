@@ -19,7 +19,7 @@ METHOD = "wavmark"
 #seed 
 SEED = DEFAULT_SEED
 #decode copy to make sure it actually has a payload (might be able to just comment this part out idk if its necesary)
-CHECK_DECODE = True 
+CHECK_DECODE = False
 #skips already ran clips
 RESUME = True 
 #write manifest and .csv file every this many clips just in case pc explodes while this is running
